@@ -1,0 +1,18 @@
+server:
+  port: "8080"
+
+mysql:
+  host: "127.0.0.1"
+  port: "3306"
+  username: "root"
+  password: "123456"
+  database: "go_mall"
+  charset: "utf8mb4"
+
+log:
+  level: "debug" # 日志级别
+  mode: "dev" # 开发环境
+
+jwt:
+  secret: "go-mall-secret-key" #JWT 签名密钥, secret 不应该明文写在配置文件中，通常放在环境变量、K8s Secret 或密钥管理系统里。
+  expire_hours: 24 #token 过期时间，单位小时
