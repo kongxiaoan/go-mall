@@ -46,13 +46,14 @@ func NewMySQL(cfg config.MySQLConfig) (*gorm.DB, error) {
 	if err := database.AutoMigrate(
 		&model.User{},
 		&model.Product{},
+		&model.Order{},
 	); err != nil {
 		logger.Log.Error("数据库表自动迁移失败", zap.Error(err))
 		return nil, err
 	}
 
 	logger.Log.Info("数据库表自动迁移完成",
-		zap.Strings("tables", []string{"users", "products"}),
+		zap.Strings("tables", []string{"users", "products", "orders"}),
 	)
 
 	// 初始化商品数据

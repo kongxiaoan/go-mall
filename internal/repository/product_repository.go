@@ -2,9 +2,11 @@ package repository
 
 import (
 	"errors"
+	"fmt"
 	"go-mall/internal/model"
 
 	"gorm.io/gorm"
+	"gorm.io/gorm/clause"
 )
 
 // ProductRepository 负责商品数据的存取
@@ -86,7 +88,8 @@ func (r *ProductRepository) FindByID(id int64) (*model.Product, error) {
 	err := r.db.First(&product, id).Error
 	if err != nil {
 		if errors.Is(err, gorm.ErrRecordNotFound) {
-			return nil, errors.New("商品不存在")
+			// 保留 gorm.ErrRecordNotFound 的错误语义，让 service 层可以用 errors.Is 判断并写入空值缓存。
+			return nil, fmt.Errorf("%w: 商品不存在", gorm.ErrRecordNotFound)
 		}
 
 		return nil, err
@@ -120,4 +123,39 @@ func (r *ProductRepository) Count() (int64, error) {
 // 用于项目启动时初始化模拟商品数据
 func (r *ProductRepository) CreateBatch(products []*model.Product) error {
 	return r.db.Create(&products).Error
+}
+
+// FindByIDForUpdate 在事务中查询商品，并加行锁
+// 作用：创建订单扣库存时，避免多个事务同时修改同一行库存
+func (r *ProductRepository) FindByIDForUpdate(
+	tx *gorm.DB, id int64) (*model.Product, error) {
+	var product model.Product
+	err := tx.Clauses(clause.Locking{Strength: "UPDATE"}).
+		First(&product, id).Error
+
+	if err != nil {
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			return nil, fmt.Errorf("%w: %s", gorm.ErrRecordNotFound, err)
+		}
+		return nil, err
+	}
+
+	return &product, nil
+}
+
+// UpdateStockInTx 在事务中更新商品库存
+func (r *ProductRepository) UpdateStockInTx(
+	tx *gorm.DB, productID int64, newStock int) error {
+	result := tx.Model(&model.Product{}).
+		Where("id = ?", productID).
+		Update("stock", newStock)
+
+	if result.Error != nil {
+		return result.Error
+	}
+
+	if result.RowsAffected == 0 {
+		return errors.New("商品不存在")
+	}
+	return nil
 }

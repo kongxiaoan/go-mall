@@ -185,3 +185,6 @@ yaml
 go run cmd/server/main.go
 如果你进入 cmd/server 目录再运行，可能会找不到配置文件。
 ```
+
+### 缓存穿透
+### 缓存雪崩隐患
