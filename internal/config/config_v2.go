@@ -13,6 +13,7 @@ type ConfigV2 struct {
 	MySQL  MySQLConfig  `mapstructure:"mysql"`  // MySQL 数据库配置
 	Log    LogConfig    `mapstructure:"log"`    // 日志配置
 	JWT    JWTConfig    `mapstructure:"jwt"`
+	Redis  RedisConfig  `mapstructure:"redis"`
 }
 
 // ServerConfig 表示 HTTP 服务配置
@@ -39,6 +40,13 @@ type MySQLConfigV2 struct {
 	Password string `mapstructure:"password"` // 数据库密码
 	Database string `mapstructure:"database"` // 数据库名称
 	Charset  string `mapstructure:"charset"`  // 字符集
+}
+
+// RedisConfig 表示redis 配置
+type RedisConfig struct {
+	Addr     string `mapstructure:"addr"`     // Redis 地址，例如 127.0.0.1:6379\
+	Password string `mapstructure:"password"` // 密码
+	DB       int    `mapstructure:"db"`       // redis 数据库编号
 }
 
 // LoadConfig 加载配置文件

@@ -37,8 +37,13 @@ func main() {
 		logger.Log.Fatal("MySQL 初始化失败", zap.Error(err))
 	}
 
+	redisClient, err := db.NewRedis(cfg.Redis)
+	if err != nil {
+		logger.Log.Fatal("Redis init failed", zap.Error(err))
+	}
+
 	// 创建 Gin 路由
-	r := router.NewRouter(database, cfg)
+	r := router.NewRouter(database, redisClient, cfg)
 
 	logger.Log.Info("go-mall 服务启动成功",
 		zap.String("port", cfg.Server.Port),

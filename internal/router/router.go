@@ -10,12 +10,15 @@ import (
 	"go-mall/internal/service"
 
 	"github.com/gin-gonic/gin"
+	"github.com/redis/go-redis/v9"
 	"gorm.io/gorm"
 )
 
 // NewRouter 创建并返回 Gin 路由引擎
 // db 是 MySQL 数据库连接，用来初始化需要数据库的模块
-func NewRouter(db *gorm.DB, cfg *config.ConfigV2) *gin.Engine {
+func NewRouter(db *gorm.DB,
+	redisClient *redis.Client,
+	cfg *config.ConfigV2) *gin.Engine {
 	// gin.Default() 默认带 Logger 和 Recovery 中间件
 	r := gin.Default()
 
@@ -43,7 +46,7 @@ func NewRouter(db *gorm.DB, cfg *config.ConfigV2) *gin.Engine {
 	// MySQL -> repository -> service -> handler
 	// =========================
 	productRepo := repository.NewProductRepository(db)
-	productService := service.NewProductService(productRepo)
+	productService := service.NewProductService(productRepo, redisClient)
 	productHandler := handler.NewProductHandler(productService)
 
 	// 创建 /api 路由组
